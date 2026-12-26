@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>سجال</title>
+<meta name="description" content="سجال: لعبة مسابقات بين فريقين. اختاروا التصنيفات، جاوبوا على أسئلة بدرجات ٢٠٠ و٤٠٠ و٦٠٠، والأكثر نقاط يفوز. على شاشة وحدة أو أونلاين.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2312182b'/%3E%3Cpath d='M8 26l8-12 8 12' fill='none' stroke='%2322b8cf' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M16 14l8 12 8-12' fill='none' stroke='%23ff7a59' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ثيم داكن يناسب التلفزيون: كحلي، ذهبي للدرجات، تركوازي للفريق الأول ومرجاني للثاني */
+:root{color-scheme:dark;--bg:#0f1426;--bg2:#171e36;--panel:#1c2442;--edge:#2c3660;--ink:#eef1fa;--mut:#9aa3c2;--gold:#f5b83d;--a:#22b8cf;--b:#ff7a59;--ok:#3ccf7a;--bad:#ef4f5f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,#1d2850 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Tajawal,"Segoe UI",Tahoma,sans-serif;min-height:100vh;overflow-x:clip}
+.wrap{max-width:1280px;margin:0 auto;padding:18px max(3vw,14px) 40px}
+h1,h2,h3{font-family:"Reem Kufi",Tajawal,sans-serif;line-height:1.15;margin:0}
+h1{font-size:clamp(44px,7vw,76px)}h2{font-size:24px}h3{font-size:18px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:12px;min-height:46px;padding:0 18px;font-weight:800;background:var(--panel);border:1.5px solid var(--edge)}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--gold);color:#1a1400;border-color:var(--gold)}
+button.ok{background:var(--ok);color:#04210f;border-color:var(--ok)}
+button.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+button.ta{background:var(--a);color:#032228;border-color:var(--a)}button.tb{background:var(--b);color:#2b0d04;border-color:var(--b)}
+button.ghost{background:transparent}
+input,select{min-height:46px;border-radius:10px;border:1.5px solid var(--edge);background:var(--bg2);padding:0 12px;width:100%;font-size:16px}
+label{font-weight:700;font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--panel);border:1.5px solid var(--edge);border-radius:18px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.ca{color:var(--a)}.cb{color:var(--b)}
+/* الصفحة الرئيسية */
+.hero{text-align:center;padding:30px 0 18px}
+.hero h1{background:linear-gradient(90deg,var(--a),var(--gold),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .slogan{font-family:"Reem Kufi";font-size:clamp(20px,2.6vw,28px);margin-top:6px}
+.hero p{max-width:60ch;margin:12px auto 0;color:var(--mut);font-size:17px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:22px}
+.mode h2{margin-bottom:6px}.mode p{margin:0 0 14px;color:var(--mut)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:22px}
+.steps div{background:var(--bg2);border:1px solid var(--edge);border-radius:14px;padding:14px}
+.steps b{display:block;color:var(--gold);font-family:"Reem Kufi";font-size:18px}
+/* الشريط العلوي والنقاط */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.logo{font-family:"Reem Kufi";font-size:28px;color:var(--gold)}
+.code{font-family:"Reem Kufi";letter-spacing:.2em;font-size:22px;background:var(--bg2);border:1px dashed var(--edge);border-radius:10px;padding:2px 12px}
+.scores{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin-bottom:16px}
+.team{border-radius:16px;padding:12px 16px;background:var(--panel);border:2px solid var(--edge);display:flex;flex-direction:column;gap:4px}
+.team.a{border-color:color-mix(in srgb,var(--a) 50%,var(--edge))}.team.b{border-color:color-mix(in srgb,var(--b) 50%,var(--edge))}
+.team.on.a{box-shadow:0 0 0 3px var(--a);border-color:var(--a)}.team.on.b{box-shadow:0 0 0 3px var(--b);border-color:var(--b)}
+.team .nm{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.team .sc{font-family:"Reem Kufi";font-size:clamp(34px,4.5vw,52px);line-height:1}
+.team.a .sc{color:var(--a)}.team.b .sc{color:var(--b)}
+.helps{display:flex;gap:6px;flex-wrap:wrap}
+.help{font-size:13px;border-radius:999px;padding:2px 10px;border:1px solid var(--edge);background:var(--bg2)}
+.help.used{opacity:.35;text-decoration:line-through}
+.adj button{min-height:30px;padding:0 9px;font-size:13px;border-radius:8px}
+.turn{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;color:var(--mut);font-size:14px;min-width:120px}
+.turn b{font-size:18px}
+/* اختيار التصنيفات */
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:120px;border-radius:16px;font-size:17px;background:var(--panel);text-align:center;padding:10px;position:relative}
+.cat .ic{font-size:36px;line-height:1}
+.cat.pa{background:color-mix(in srgb,var(--a) 22%,var(--panel));border-color:var(--a)}
+.cat.pb{background:color-mix(in srgb,var(--b) 22%,var(--panel));border-color:var(--b)}
+.cat .tag{position:absolute;top:6px;inset-inline-start:8px;font-size:12px;border-radius:999px;padding:0 8px;color:#111}
+.cat.pa .tag{background:var(--a)}.cat.pb .tag{background:var(--b)}
+/* اللوحة */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.col{background:var(--panel);border:1.5px solid var(--edge);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.col h3{text-align:center;display:flex;gap:8px;align-items:center;justify-content:center;font-size:17px;min-height:30px}
+.cells{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cells.six{grid-template-columns:repeat(3,1fr)}
+.cell{min-height:50px;padding:0;font-family:"Reem Kufi";font-size:19px;border-radius:10px;border:2px solid}
+.cell.a{border-color:var(--a);color:var(--a);background:color-mix(in srgb,var(--a) 10%,var(--bg2))}
+.cell.b{border-color:var(--b);color:var(--b);background:color-mix(in srgb,var(--b) 10%,var(--bg2))}
+.cell.go{cursor:pointer}.cell.go.a:hover{background:var(--a);color:#032228}.cell.go.b:hover{background:var(--b);color:#2b0d04}
+.cell.done{opacity:1;font-size:15px}
+.cell.won-a{background:var(--a);color:#032228;border-color:var(--a)}
+.cell.won-b{background:var(--b);color:#2b0d04;border-color:var(--b)}
+.cell.won-none{background:transparent;color:var(--mut);border-color:var(--edge);text-decoration:line-through}
+.side{font-size:12px;color:var(--mut);font-weight:700}
+/* السؤال */
+.qwrap{position:fixed;inset:0;background:rgba(8,11,22,.88);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5;overflow:auto}
+.qbox{width:min(980px,100%);background:var(--panel);border:2px solid var(--edge);border-radius:22px;padding:clamp(16px,3vw,32px);display:flex;flex-direction:column;gap:16px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{border-radius:999px;padding:4px 14px;background:var(--bg2);border:1px solid var(--edge);font-weight:800}
+.pts{font-family:"Reem Kufi";color:var(--gold);font-size:26px}
+.qtext{font-size:clamp(24px,3.6vw,44px);font-weight:800;line-height:1.45;text-align:center;padding:10px 0}
+.ans{text-align:center;font-size:clamp(20px,2.8vw,32px);font-weight:800;color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--bg2));border:1.5px dashed color-mix(in srgb,var(--ok) 50%,transparent);border-radius:14px;padding:12px}
+.ans.hid{color:var(--mut);border-color:var(--edge);background:var(--bg2);font-size:17px}
+.bar{height:10px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .25s linear}
+.clock{font-family:"Reem Kufi";font-size:30px;min-width:3ch;text-align:center}
+.stage{text-align:center;font-weight:800;font-size:20px}
+.ctrl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ctrl button{min-width:140px;min-height:54px;font-size:18px}
+.result{text-align:center;font-family:"Reem Kufi";font-size:28px}
+/* النهاية */
+.end{text-align:center;padding:30px 0}
+.end .big{font-family:"Reem Kufi";font-size:clamp(36px,6vw,64px);color:var(--gold)}
+.list{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:999px;padding:3px 12px;background:var(--bg2);border:1px solid var(--edge);font-size:14px}
+.chip.off{opacity:.5}
+.log{max-height:180px;overflow:auto;font-size:14px;color:var(--mut);display:flex;flex-direction:column-reverse;gap:2px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--bad);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:9}
+@media (max-width:700px){.scores{grid-template-columns:1fr 1fr}.turn{grid-column:1/-1;order:-1;flex-direction:row;gap:8px}.board{grid-template-columns:1fr 1fr}.cell{font-size:16px;min-height:44px}.col h3{font-size:15px}}
+@media (max-width:420px){.board{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const app=document.getElementById("app");
+const SESS="sj_sess",SEEN="sj_seen",SEEN_MAX=6000;
+let ws=null,S=null,offset=0,pending=null,tick=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const seen=()=>load(SEEN,[]);
+function remember(id){const s=seen();if(s.includes(id))return;s.push(id);save(SEEN,s.slice(-SEEN_MAX))}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+
+function connect(first){
+  ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
+  ws.onopen=()=>{if(first){send(first);first=null}else{const s=load(SESS,null);if(s)send({t:"join",code:s.code,pid:s.pid,name:s.name})}};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.t==="joined"){const s=load(SESS,{});save(SESS,{...s,code:m.code,pid:m.pid});history.replaceState(null,"","/"+m.code)}
+    else if(m.t==="error"){toast(m.text);if(!S){localStorage.removeItem(SESS);home()}}
+    else if(m.t==="state"){S=m;offset=m.now-Date.now();if(m.cur)remember(m.cur.id);render()}};
+  ws.onclose=()=>{if(S)setTimeout(()=>connect(),1500)};
+}
+function send(o){
+  if(o.t==="create"||o.t==="join"){o.seen=seen();const s=load(SESS,{});o.pid=o.pid||s.pid}
+  if(!ws||ws.readyState>1){connect(o);return}
+  if(ws.readyState===0){ws.addEventListener("open",()=>ws.send(JSON.stringify(o)),{once:true});return}
+  ws.send(JSON.stringify(o));
+}
+
+// ---------- الصفحة الرئيسية ----------
+function home(){
+  S=null;clearInterval(tick);
+  const code=(location.pathname.slice(1)||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4);
+  const name=load(SESS,{}).name||"";
+  app.innerHTML=`<div class="hero"><h1>سجال</h1><div class="slogan">فريقين، تصنيفات، وأسئلة بدرجات… مين يكسب السجال؟</div>
+  <p>كل فريق يختار التصنيفات اللي يحبها، وكل سؤال له درجة: ٢٠٠ سهل، ٤٠٠ متوسط، ٦٠٠ صعب. جاوب صح وخذ النقاط، ولو غلطت يقدر الفريق الثاني يسرقها.</p></div>
+  <div class="modes">
+   <div class="card mode"><h2>📺 شاشة وحدة</h2><p>الكل قدام شاشة وحدة (تلفزيون أو لابتوب)، وشخص واحد يتحكم ويسجل النقاط.</p><button class="pri" id="single">ابدأ على شاشة وحدة</button></div>
+   <div class="card mode"><h2>📱 أونلاين</h2><p>أنت المقدم وتشوف الأجوبة، والفريقين يدخلون من جوالاتهم بالرمز ويختارون بنفسهم.</p>
+    <div class="row"><input id="hname" placeholder="اسمك (المقدم)" maxlength="20" value="${esc(name)}" style="flex:1"><button class="pri" id="online">أنشئ لعبة</button></div></div>
+   <div class="card mode"><h2>🔑 ادخل لعبة</h2><p>عندك رمز من المقدم؟ اكتب اسمك والرمز.</p>
+    <div class="row"><input id="jname" placeholder="اسمك" maxlength="20" value="${esc(name)}" style="flex:1"><input id="jcode" placeholder="الرمز" maxlength="4" value="${esc(code)}" style="width:110px;text-transform:uppercase;letter-spacing:.2em"></div>
+    <button id="join" style="margin-top:10px;width:100%">ادخل</button></div>
+  </div>
+  <div class="steps"><div><b>١. الفريقين</b>اكتبوا اسم كل فريق واختاروا طول اللعبة.</div><div><b>٢. التصنيفات</b>كل فريق يختار تصنيفاته بالدور.</div><div><b>٣. الأسئلة</b>كل فريق يختار سؤال بالدرجة اللي يبيها من خاناته.</div><div><b>٤. السرقة</b>غلط الفريق؟ الثاني عنده ٢٠ ثانية يسرق الجواب.</div><div><b>٥. الوسائل</b>لكل فريق «دبّل» مرة و«بدّل السؤال» مرة.</div></div>`;
+  document.getElementById("single").onclick=()=>{save(SESS,{name:"المقدم"});send({t:"create",mode:"single",name:"المقدم"})};
+  document.getElementById("online").onclick=()=>{const n=document.getElementById("hname").value.trim()||"المقدم";save(SESS,{name:n});send({t:"create",mode:"online",name:n})};
+  document.getElementById("join").onclick=()=>{const n=document.getElementById("jname").value.trim(),c=document.getElementById("jcode").value.trim().toUpperCase();
+    if(!n)return toast("اكتب اسمك أولًا.");if(c.length<4)return toast("اكتب رمز اللعبة.");
+    const s=load(SESS,{});save(SESS,{name:n,pid:s.code===c?s.pid:undefined});send({t:"join",code:c,name:n,pid:s.code===c?s.pid:undefined})};
+}
+
+// ---------- أدوات العرض ----------
+const TN=k=>esc(S.teams[k].name);
+const catOf=id=>S.cats.find(c=>c.id===id)||{n:id,i:"❓"};
+const acts=team=>S.isHost||(S.mode==="online"&&S.myTeam===team&&S.role==="player");
+function topBar(){
+  const online=S.mode==="online";
+  return `<div class="top"><div class="row"><span class="logo">سجال</span>${online?`<span class="muted small">الرمز</span><span class="code">${esc(S.code)}</span>`:""}</div>
+  <div class="row">${S.isHost&&S.phase!=="lobby"?`<button class="ghost" id="endg">${S.phase==="end"?"لعبة جديدة":"إنهاء اللعبة"}</button>`:""}<button class="ghost" id="leave">خروج</button></div></div>`;
+}
+function scores(){
+  const team=k=>{const h=S.helps[k];const on=(S.phase==="board"&&S.turn===k)||(S.phase==="pick"&&S.pickTurn===k);
+    return `<div class="team ${k}${on?" on":""}"><div class="nm"><span>${TN(k)}</span>${S.isHost&&S.phase!=="pick"?`<span class="row adj"><button data-adj="${k}" data-d="-100">−١٠٠</button><button data-adj="${k}" data-d="100">+١٠٠</button></span>`:""}</div>
+    <div class="sc">${S.teams[k].score}</div>${S.phase==="pick"?`<div class="small muted">${S.picks.filter(p=>p.team===k).map(p=>catOf(p.cat).i+" "+esc(catOf(p.cat).n)).join("، ")||"ما اختار للحين"}</div>`:
+    `<div class="helps"><span class="help${h.double?"":" used"}">✖٢ دبّل${S.armed===k?" (مفعّل)":""}</span><span class="help${h.swap?"":" used"}">🔄 بدّل السؤال</span></div>`}</div>`};
+  const mid=S.phase==="pick"?`<span>يختار الحين</span><b class="c${S.pickTurn}">${TN(S.pickTurn)}</b><span>${S.picks.length} / ${S.need}</span>`:
+    S.phase==="board"?`<span>الدور على</span><b class="c${S.turn}">${TN(S.turn)}</b>`:`<b>النتيجة</b>`;
+  return `<div class="scores">${team("a")}<div class="turn">${mid}</div>${team("b")}</div>`;
+}
+
+// ---------- الشاشات ----------
+function render(){
+  clearInterval(tick);
+  if(S.phase==="lobby")lobby();
+  else if(S.phase==="pick")pick();
+  else if(S.phase==="board")board();
+  else end();
+  bindCommon();
+}
+function bindCommon(){
+  const q=id=>document.getElementById(id);
+  if(q("leave"))q("leave").onclick=()=>{if(!confirm("تبي تطلع من اللعبة؟"))return;localStorage.removeItem(SESS);const w=ws;S=null;ws=null;if(w)w.close();history.replaceState(null,"","/");home()};
+  if(q("endg"))q("endg").onclick=()=>{if(S.phase==="end")return send({t:"lobby"});if(confirm("تنهي اللعبة وتطلع النتيجة؟"))send({t:"end"})};
+  document.querySelectorAll("[data-adj]").forEach(b=>b.onclick=()=>send({t:"adjust",team:b.dataset.adj,d:+b.dataset.d}));
+}
+
+function lobby(){
+  const online=S.mode==="online",pl=S.players.filter(p=>p.id!==S.host);
+  const people=k=>pl.filter(p=>p.team===k&&p.role==="player").map(p=>`<span class="chip${p.online?"":" off"}">${esc(p.name)}</span>`).join("")||`<span class="muted small">ما أحد للحين</span>`;
+  const link=location.origin+"/"+S.code;
+  let h=topBar();
+  if(S.isHost){
+    h+=`<div class="grid2"><div class="card"><h2 style="margin-bottom:12px">الفريقين والإعدادات</h2>
+     <div class="grid2" style="gap:10px"><div><label class="ca">اسم الفريق الأول</label><input id="na" maxlength="24" value="${TN("a")}"></div><div><label class="cb">اسم الفريق الثاني</label><input id="nb" maxlength="24" value="${TN("b")}"></div>
+     <div><label>طول اللعبة</label><select id="len">${Object.entries(S.lengths).map(([k,v])=>`<option value="${k}"${k===S.len?" selected":""}>${v.n}: ${v.cats} تصنيفات، ${v.cats*v.per*2} سؤال</option>`).join("")}</select></div>
+     <div><label>وقت الجواب</label><select id="time">${S.times.map(t=>`<option value="${t}"${t===S.time?" selected":""}>${t} ثانية</option>`).join("")}</select></div></div>
+     <button class="pri" id="start" style="margin-top:16px;width:100%;min-height:54px;font-size:19px">ابدأ واختاروا التصنيفات</button></div>`;
+    h+=online?`<div class="card"><h2>ادعُ الفريقين</h2><p class="muted">يدخلون من جوالاتهم على هذا الرابط ويختارون فريقهم:</p><div class="row"><span class="code" style="font-size:30px">${esc(S.code)}</span><button id="copy">انسخ الرابط</button></div><p class="small muted" style="direction:ltr;text-align:right">${esc(link)}</p>
+     <h3 class="ca" style="margin-top:10px">${TN("a")}</h3><div class="list">${people("a")}</div><h3 class="cb" style="margin-top:10px">${TN("b")}</h3><div class="list">${people("b")}</div>
+     <p class="small muted">أنت المقدم: تشوف الجواب وتحكم صح أو غلط. لو تبي تعرض اللعبة على تلفزيون، افتح الرابط فيه واختر «شاشة عرض».</p></div>`
+     :`<div class="card"><h2>طريقة اللعب</h2><ul class="muted" style="padding-inline-start:20px;margin:10px 0 0;line-height:1.9"><li>كل فريق يختار تصنيفاته بالدور.</li><li>الفريق اللي عليه الدور يختار سؤال من خاناته (٢٠٠ أو ٤٠٠ أو ٦٠٠).</li><li>اضغط «صح» أو «غلط». لو غلط، الفريق الثاني عنده ٢٠ ثانية يسرق.</li><li>الجواب مخفي لين تضغط «اظهر الجواب».</li><li>لكل فريق «دبّل» مرة (يضاعف درجة السؤال الجاي) و«بدّل السؤال» مرة.</li></ul></div>`;
+    h+=`</div>`;
+  }else{
+    h+=`<div class="card" style="max-width:640px;margin:0 auto"><h2>اختر فريقك</h2><p class="muted">المقدم: ${esc((S.players.find(p=>p.id===S.host)||{}).name||"")}. أول ما يبدأ تختارون التصنيفات من جوالاتكم.</p>
+     <div class="grid2" style="gap:10px"><button class="ta" data-seat="a">${TN("a")}</button><button class="tb" data-seat="b">${TN("b")}</button></div>
+     <button class="ghost" data-seat="screen" style="width:100%;margin-top:10px">📺 شاشة عرض (بدون جواب)</button>
+     <p style="margin-top:12px">${S.role==="screen"?"أنت شاشة عرض.":S.myTeam?`أنت في <b class="c${S.myTeam}">${TN(S.myTeam)}</b>.`:"ما اخترت فريق للحين."}</p>
+     <h3 class="ca">${TN("a")}</h3><div class="list">${people("a")}</div><h3 class="cb" style="margin-top:8px">${TN("b")}</h3><div class="list">${people("b")}</div></div>`;
+  }
+  app.innerHTML=h;
+  const q=id=>document.getElementById(id);
+  if(S.isHost){
+    const push=()=>send({t:"setup",a:q("na").value,b:q("nb").value,len:q("len").value,time:+q("time").value});
+    ["na","nb"].forEach(id=>q(id).onchange=push);["len","time"].forEach(id=>q(id).onchange=push);
+    q("start").onclick=()=>{send({t:"setup",a:q("na").value,b:q("nb").value,len:q("len").value,time:+q("time").value});send({t:"start"})};
+    if(q("copy"))q("copy").onclick=()=>navigator.clipboard.writeText(link).then(()=>toast("انتسخ الرابط"));
+  }
+  document.querySelectorAll("[data-seat]").forEach(b=>b.onclick=()=>{const v=b.dataset.seat;send(v==="screen"?{t:"seat",role:"screen"}:{t:"seat",team:v})});
+}
+
+function pick(){
+  const mine=acts(S.pickTurn);
+  let h=topBar()+scores();
+  h+=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>${mine?`اختر تصنيف لـ <span class="c${S.pickTurn}">${TN(S.pickTurn)}</span>`:`ننتظر <span class="c${S.pickTurn}">${TN(S.pickTurn)}</span> يختار…`}</h2>${S.isHost&&S.picks.length?`<button class="ghost" id="undo">تراجع عن آخر اختيار</button>`:""}</div>`;
+  h+=`<div class="cats">${S.cats.map(c=>{const p=S.picks.find(x=>x.cat===c.id);const n=p?S.picks.indexOf(p)+1:0;
+    return `<button class="cat${p?" p"+p.team:""}" data-cat="${c.id}" ${p||!c.ok||!mine?"disabled":""} title="${c.ok?"":"أسئلته ما تكفي لهذا الطول"}">${p?`<span class="tag">${n}</span>`:""}<span class="ic">${c.i}</span>${esc(c.n)}</button>`}).join("")}</div>`;
+  app.innerHTML=h;
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>send({t:"pick",cat:b.dataset.cat}));
+  const u=document.getElementById("undo");if(u)u.onclick=()=>send({t:"unpick"});
+}
+
+function board(){
+  const mine=acts(S.turn)&&!S.cur;
+  let h=topBar()+scores();
+  if(mine&&S.helps[S.turn].double&&S.armed!==S.turn)h+=`<div class="row" style="justify-content:center;margin-bottom:12px"><button class="pri" id="dbl">✖٢ فعّل الدبل لـ ${TN(S.turn)} على السؤال الجاي</button></div>`;
+  else if(S.armed)h+=`<p style="text-align:center;font-weight:800;color:var(--gold)">✖٢ الدبل مفعّل لـ ${TN(S.armed)}: السؤال الجاي بضعف درجته</p>`;
+  const order=[...new Set(S.cells.map(c=>c.cat))];
+  h+=`<div class="board">${order.map(cat=>{const c=catOf(cat);const cells=S.cells.map((x,i)=>({...x,i})).filter(x=>x.cat===cat);
+    const row=k=>cells.filter(x=>x.team===k).map(x=>{const open=x.st==="open",go=open&&mine&&x.team===S.turn;
+      return `<button class="cell ${k}${go?" go":""}${open?"":" done won-"+x.st}" ${go?`data-cell="${x.i}"`:"disabled"}>${open?x.pts:x.st==="none"?x.pts:"✓ "+x.pts}</button>`}).join("");
+    return `<div class="col"><h3><span>${c.i}</span>${esc(c.n)}</h3><div class="side ca">${TN("a")}</div><div class="cells">${row("a")}</div><div class="side cb">${TN("b")}</div><div class="cells">${row("b")}</div></div>`}).join("")}</div>`;
+  if(S.cur)h+=question();
+  h+=`<div class="card" style="margin-top:16px"><h3 style="margin-bottom:6px">سجل اللعبة</h3><div class="log">${S.log.slice().reverse().map(l=>`<div>${esc(l)}</div>`).join("")}</div></div>`;
+  app.innerHTML=h;
+  document.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>send({t:"open",i:+b.dataset.cell}));
+  const d=document.getElementById("dbl");if(d)d.onclick=()=>send({t:"double"});
+  if(S.cur)bindQuestion();
+}
+
+function question(){
+  const q=S.cur,c=catOf(q.cat),turn=S.turn,oth=turn==="a"?"b":"a";
+  const stage=q.stage==="answer"?`<span class="c${turn}">${TN(turn)}</span> يجاوب`:q.stage==="steal"?`فرصة سرقة لـ <span class="c${oth}">${TN(oth)}</span>`:"";
+  let h=`<div class="qwrap"><div class="qbox"><div class="qhead"><span class="pill">${c.i} ${esc(c.n)}</span><span class="pts">${q.pts}${q.dbl?" ✖٢":""}</span><span class="pill c${q.team}">${TN(q.team)}</span></div>`;
+  h+=`<div class="qtext">${esc(q.text)}</div>`;
+  if(q.stage!=="done"){
+    h+=`<div class="stage">${stage}</div><div class="row" style="gap:12px"><div class="bar" style="flex:1"><i id="bar"></i></div><span class="clock" id="clock"></span></div>`;
+    h+=q.a?`<div class="ans">الجواب: ${esc(q.a)}</div>`:S.isHost?`<div class="ans hid">الجواب مخفي عن الشاشة</div>`:"";
+    h+=`<div class="ctrl">`;
+    if(S.isHost)h+=`<button class="ok" id="right">✓ صح</button><button class="bad" id="wrong">✗ غلط</button>${!q.a?`<button id="show">اظهر الجواب</button>`:""}`;
+    if(q.stage==="answer"&&acts(turn)&&S.helps[turn].swap)h+=`<button class="ghost" id="swap">🔄 بدّل السؤال</button>`;
+    h+=`</div>`;
+  }else{
+    h+=`<div class="ans">الجواب: ${esc(q.a)}</div><div class="result">${q.winner?`<span class="c${q.winner}">${TN(q.winner)}</span> أخذ ${q.pts} نقطة 🎉`:"ما أحد أخذ النقاط"}</div>`;
+    if(S.isHost)h+=`<div class="ctrl"><button class="pri" id="next">التالي</button></div>`;
+  }
+  return h+`</div></div>`;
+}
+function bindQuestion(){
+  const q=id=>document.getElementById(id);
+  if(q("right"))q("right").onclick=()=>send({t:"right"});
+  if(q("wrong"))q("wrong").onclick=()=>send({t:"wrong"});
+  if(q("show"))q("show").onclick=()=>send({t:"show"});
+  if(q("swap"))q("swap").onclick=()=>{if(confirm("تبدّل السؤال؟ تقدر تستخدمها مرة وحدة بس."))send({t:"swap"})};
+  if(q("next"))q("next").onclick=()=>send({t:"next"});
+  if(S.deadline&&q("clock")){
+    const total=(S.cur.stage==="steal"?20:S.time)*1000;
+    const upd=()=>{const left=Math.max(0,S.deadline-(Date.now()+offset));q("clock").textContent=Math.ceil(left/1000);q("bar").style.width=(left/total*100)+"%";if(!left)clearInterval(tick)};
+    upd();tick=setInterval(upd,250);
+  }
+}
+
+function end(){
+  const a=S.teams.a.score,b=S.teams.b.score;
+  const win=a===b?"تعادل!":`الفائز: <span class="c${a>b?"a":"b"}">${TN(a>b?"a":"b")}</span> 🏆`;
+  app.innerHTML=topBar()+scores()+`<div class="end"><div class="big">${win}</div><p class="muted">${a} مقابل ${b}</p>${S.isHost?`<button class="pri" id="again" style="min-height:56px;font-size:19px">لعبة جديدة بنفس الفريقين</button>`:`<p class="muted">ننتظر المقدم يبدأ لعبة جديدة.</p>`}</div>`;
+  const g=document.getElementById("again");if(g)g.onclick=()=>send({t:"lobby"});
+}
+
+// ---------- البداية ----------
+const sess=load(SESS,null),path=(location.pathname.slice(1)||"").toUpperCase();
+if(sess&&sess.code&&sess.pid&&(!path||path===sess.code))send({t:"join",code:sess.code,pid:sess.pid,name:sess.name});
+else home();
+</script>
+</body>
+</html>
