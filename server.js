@@ -49,13 +49,21 @@ const POINTS = { 3: [200, 400, 600], 6: [200, 200, 400, 400, 600, 600] };
 const LEVEL = { 200: 1, 400: 2, 600: 3 };
 const TIMES = [30, 60, 90];
 
+// وسائل كل فريق (كل وحدة مرة باللعبة):
+// double: يضاعف درجة السؤال لأي فريق يجاوب صح
+// pit (الحفرة): لو صاحب الدور جاوب صح، تنخصم نفس النقاط من الفريق الثاني
+// lock (قفل السرقة): لو صاحب الدور غلط، الفريق الثاني ما ياخذ السؤال
+// swap: تبديل السؤال بسؤال ثاني من نفس التصنيف والدرجة
+const ARMABLE = { double: "الدبل", pit: "الحفرة", lock: "قفل السرقة" };
+const freshHelps = () => ({ double: true, pit: true, lock: true, swap: true });
+
 function makeRoom(mode) {
   const code = newCode();
   const room = {
     code, mode: mode === "online" ? "online" : "single", players: new Map(), host: null, phase: "lobby",
     teams: { a: { name: "الفريق الأول", score: 0 }, b: { name: "الفريق الثاني", score: 0 } },
     len: "normal", time: 60, picks: [], pickTurn: "a", cells: [], turn: "a", cur: null,
-    helps: { a: { double: true, swap: true }, b: { double: true, swap: true } }, armed: null,
+    helps: { a: freshHelps(), b: freshHelps() }, armed: null,
     used: new Set(), deadline: 0, timer: null, log: [], touched: Date.now(),
   };
   rooms.set(code, room);
@@ -106,11 +114,12 @@ function setTimer(room, ms, fn) {
 function openCell(room, i, by) {
   const c = room.cells[i];
   if (!c || c.st !== "open" || c.team !== room.turn) return;
-  const dbl = room.armed === room.turn;
+  const a = room.armed && room.armed.team === room.turn ? room.armed : {};
+  const dbl = !!a.double;
   room.armed = null;
-  room.cur = { i, stage: "answer", dbl, shown: false, swapped: false, timeUp: false };
+  room.cur = { i, stage: "answer", dbl, pit: !!a.pit, lock: !!a.lock, shown: false, swapped: false, timeUp: false };
   room.used.add(c.q);
-  room.log.push(`${room.teams[room.turn].name} اختار ${BANK.byId[c.cat].n} بـ ${c.pts}${dbl ? " (دبل)" : ""}${by ? ` (${by})` : ""}.`);
+  room.log.push(`${room.teams[room.turn].name} اختار ${BANK.byId[c.cat].n} بـ ${c.pts}${Object.keys(ARMABLE).filter(k => a[k]).map(k => " (" + ARMABLE[k] + ")").join("")}${by ? ` (${by})` : ""}.`);
   startClock(room, room.time * SEC);
 }
 
@@ -136,10 +145,11 @@ function finish(room, winner, note) {
     // الدبل يتحسب لأي فريق يجاوب صح: صاحب الدور أو الفريق الثاني لو سرقها
     pts = c.pts * (cur.dbl ? 2 : 1);
     room.teams[winner].score += pts;
+    if (cur.pit && winner === room.turn) { room.teams[other(winner)].score -= pts; cur.pitLoss = pts; }
   }
   c.st = winner || "none";
   cur.stage = "done"; cur.shown = true; cur.winner = winner; cur.pts = pts;
-  room.log.push(winner ? `${room.teams[winner].name} جاوب صح وأخذ ${pts}.` : note || "ما أحد أخذ النقاط.");
+  room.log.push(winner ? `${room.teams[winner].name} جاوب صح وأخذ ${pts}.${cur.pitLoss ? ` الحفرة خصمت ${pts} من ${room.teams[other(winner)].name}.` : ""}` : note || "ما أحد أخذ النقاط.");
   setTimer(room, 0);
 }
 
@@ -251,7 +261,7 @@ function handle(ws, msg) {
       buildBoard(room);
       room.phase = "board"; room.turn = room.picks[0].team; room.cur = null;
       room.teams.a.score = 0; room.teams.b.score = 0;
-      room.helps = { a: { double: true, swap: true }, b: { double: true, swap: true } }; room.armed = null;
+      room.helps = { a: freshHelps(), b: freshHelps() }; room.armed = null;
       room.log.push(`اكتملت التصنيفات. يبدأ ${room.teams[room.turn].name}.`);
     }
     return broadcast(room);
@@ -263,10 +273,12 @@ function handle(ws, msg) {
     return broadcast(room);
   }
 
-  if (t === "double") { // وسيلة الدبل: تتفعل قبل اختيار السؤال
-    if (room.phase !== "board" || room.cur || !actsFor(room.turn) || !room.helps[room.turn].double) return;
-    room.helps[room.turn].double = false; room.armed = room.turn;
-    room.log.push(`${room.teams[room.turn].name} فعّل الدبل على السؤال الجاي.`);
+  if (t === "arm" || t === "double") { // الدبل والحفرة وقفل السرقة: تتفعل قبل اختيار السؤال، وتقدر تجمعها
+    const h = t === "double" ? "double" : msg.h;
+    if (!ARMABLE[h] || room.phase !== "board" || room.cur || !actsFor(room.turn) || !room.helps[room.turn][h]) return;
+    if (!room.armed || room.armed.team !== room.turn) room.armed = { team: room.turn };
+    room.helps[room.turn][h] = false; room.armed[h] = true;
+    room.log.push(`${room.teams[room.turn].name} فعّل ${ARMABLE[h]} على السؤال الجاي.`);
     return broadcast(room);
   }
 
@@ -303,7 +315,8 @@ function handle(ws, msg) {
 
   if (t === "wrong") {
     const cur = room.cur; if (!cur) return;
-    if (cur.stage === "answer") toSteal(room, `${room.teams[room.turn].name} جاوب غلط.`);
+    if (cur.stage === "answer" && cur.lock) finish(room, null, `${room.teams[room.turn].name} جاوب غلط، وقفل السرقة منع الفريق الثاني.`);
+    else if (cur.stage === "answer") toSteal(room, `${room.teams[room.turn].name} جاوب غلط.`);
     else if (cur.stage === "steal") finish(room, null, "ولا فريق جاوب صح.");
     return broadcast(room);
   }
