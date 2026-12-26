@@ -9,7 +9,8 @@ const BANK = require("./questions");
 
 const PORT = process.env.PORT || 3000;
 const SEEN_MAX = 6000;
-const STEAL_MS = 20 * 1000;
+const SEC = +process.env.SEC_MS || 1000;   // طول الثانية (للاختبار فقط نقدر نقصّرها)
+const STEAL_MS = 20 * SEC;
 const rooms = new Map();
 
 // ---------- صفحات ثابتة ----------
@@ -107,17 +108,23 @@ function openCell(room, i, by) {
   if (!c || c.st !== "open" || c.team !== room.turn) return;
   const dbl = room.armed === room.turn;
   room.armed = null;
-  room.cur = { i, stage: "answer", dbl, shown: false, swapped: false };
+  room.cur = { i, stage: "answer", dbl, shown: false, swapped: false, timeUp: false };
   room.used.add(c.q);
   room.log.push(`${room.teams[room.turn].name} اختار ${BANK.byId[c.cat].n} بـ ${c.pts}${dbl ? " (دبل)" : ""}${by ? ` (${by})` : ""}.`);
-  setTimer(room, room.time * 1000, () => toSteal(room, "خلص الوقت."));
+  startClock(room, room.time * SEC);
+}
+
+// خلوص الوقت ما ينقل السؤال تلقائيًا: يطلع «خلص الوقت» والمقدم هو اللي يقرر
+function startClock(room, ms) {
+  room.cur.timeUp = false;
+  setTimer(room, ms, () => { if (room.cur) { room.cur.timeUp = true; room.log.push("خلص الوقت."); } });
 }
 
 function toSteal(room, note) {
   if (!room.cur || room.cur.stage !== "answer") return;
   room.cur.stage = "steal";
   room.log.push(`${note} الفرصة لـ ${room.teams[other(room.turn)].name}.`);
-  setTimer(room, STEAL_MS, () => finish(room, null, "ما أحد جاوب."));
+  startClock(room, STEAL_MS);
 }
 
 function finish(room, winner, note) {
@@ -126,7 +133,8 @@ function finish(room, winner, note) {
   const c = room.cells[cur.i];
   let pts = 0;
   if (winner) {
-    pts = c.pts * (winner === room.turn && cur.dbl ? 2 : 1);
+    // الدبل يتحسب لأي فريق يجاوب صح: صاحب الدور أو الفريق الثاني لو سرقها
+    pts = c.pts * (cur.dbl ? 2 : 1);
     room.teams[winner].score += pts;
   }
   c.st = winner || "none";
@@ -277,7 +285,7 @@ function handle(ws, msg) {
     if (!q) return err(ws, "ما فيه سؤال ثاني بهذا التصنيف.");
     room.helps[room.turn].swap = false; c.q = q.id; room.used.add(q.id); cur.swapped = true; cur.shown = false;
     room.log.push(`${room.teams[room.turn].name} بدّل السؤال.`);
-    setTimer(room, room.time * 1000, () => toSteal(room, "خلص الوقت."));
+    startClock(room, room.time * SEC);
     return broadcast(room);
   }
 
