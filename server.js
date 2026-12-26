@@ -1,4 +1,4 @@
-// سجال: لعبة مسابقات بين فريقين. كل فريق يختار تصنيفات، وكل تصنيف فيه أسئلة بدرجات ٢٠٠ و٤٠٠ و٦٠٠.
+// خانات: لعبة مسابقات بين فريقين. كل فريق يختار تصنيفات، وكل تصنيف فيه أسئلة بدرجات ٢٠٠ و٤٠٠ و٦٠٠.
 // وضعين: شاشة وحدة (المقدم يتحكم بكل شي) أو أونلاين (كل فريق من جواله والمقدم يحكم).
 const http = require("http");
 const fs = require("fs");
@@ -348,4 +348,4 @@ setInterval(() => {
   }
 }, 30000);
 
-server.listen(PORT, () => console.log(`سجال شغّال على http://localhost:${PORT}  (${BANK.total} سؤال في ${BANK.cats.length} تصنيف)`));
+server.listen(PORT, () => console.log(`خانات شغّال على http://localhost:${PORT}  (${BANK.total} سؤال في ${BANK.cats.length} تصنيف)`));

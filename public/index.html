@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>سجال</title>
-<meta name="description" content="سجال: لعبة مسابقات بين فريقين. اختاروا التصنيفات، جاوبوا على أسئلة بدرجات ٢٠٠ و٤٠٠ و٦٠٠، والأكثر نقاط يفوز. على شاشة وحدة أو أونلاين.">
+<title>خانات</title>
+<meta name="description" content="خانات: لعبة مسابقات بين فريقين. اختاروا التصنيفات، جاوبوا على أسئلة بدرجات ٢٠٠ و٤٠٠ و٦٠٠، والأكثر نقاط يفوز. على شاشة وحدة أو أونلاين.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2312182b'/%3E%3Cpath d='M8 26l8-12 8 12' fill='none' stroke='%2322b8cf' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M16 14l8 12 8-12' fill='none' stroke='%23ff7a59' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -147,8 +147,8 @@ function home(){
   S=null;clearInterval(tick);
   const code=(location.pathname.slice(1)||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4);
   const name=load(SESS,{}).name||"";
-  app.innerHTML=`<div class="hero"><h1>سجال</h1><div class="slogan">فريقين، تصنيفات، وأسئلة بدرجات… مين يكسب السجال؟</div>
-  <p>كل فريق يختار التصنيفات اللي يحبها، وكل سؤال له درجة: ٢٠٠ سهل، ٤٠٠ متوسط، ٦٠٠ صعب. جاوب صح وخذ النقاط، ولو غلطت يقدر الفريق الثاني يسرقها.</p></div>
+  app.innerHTML=`<div class="hero"><h1>خانات</h1><div class="slogan">اختر خانتك، جاوب صح، واكسب النقاط!</div>
+  <p>كل فريق يختار ٣ تصنيفات يحبها، وكل سؤال له درجة: ٢٠٠ سهل، ٤٠٠ متوسط، ٦٠٠ صعب. جاوب صح وخذ النقاط، ولو غلطت يقدر الفريق الثاني يسرقها.</p></div>
   <div class="modes">
    <div class="card mode"><h2>📺 شاشة وحدة</h2><p>الكل قدام شاشة وحدة (تلفزيون أو لابتوب)، وشخص واحد يتحكم ويسجل النقاط.</p><button class="pri" id="single">ابدأ على شاشة وحدة</button></div>
    <div class="card mode"><h2>📱 أونلاين</h2><p>أنت المقدم وتشوف الأجوبة، والفريقين يدخلون من جوالاتهم بالرمز ويختارون بنفسهم.</p>
@@ -171,7 +171,7 @@ const catOf=id=>S.cats.find(c=>c.id===id)||{n:id,i:"❓"};
 const acts=team=>S.isHost||(S.mode==="online"&&S.myTeam===team&&S.role==="player");
 function topBar(){
   const online=S.mode==="online";
-  return `<div class="top"><div class="row"><span class="logo">سجال</span>${online?`<span class="muted small">الرمز</span><span class="code">${esc(S.code)}</span>`:""}</div>
+  return `<div class="top"><div class="row"><span class="logo">خانات</span>${online?`<span class="muted small">الرمز</span><span class="code">${esc(S.code)}</span>`:""}</div>
   <div class="row">${S.isHost&&S.phase!=="lobby"?`<button class="ghost" id="endg">${S.phase==="end"?"لعبة جديدة":"إنهاء اللعبة"}</button>`:""}<button class="ghost" id="leave">خروج</button></div></div>`;
 }
 function scores(){

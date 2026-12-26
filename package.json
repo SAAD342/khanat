@@ -1,7 +1,7 @@
 {
-  "name": "sajal",
+  "name": "khanat",
   "version": "1.0.0",
-  "description": "لعبة سجال: مسابقة أسئلة بين فريقين، على شاشة وحدة أو أونلاين",
+  "description": "لعبة خانات: مسابقة أسئلة بين فريقين، على شاشة وحدة أو أونلاين",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=18" },
