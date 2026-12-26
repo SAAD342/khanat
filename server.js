@@ -306,6 +306,15 @@ function handle(ws, msg) {
 
   if (t === "show") { if (room.cur) room.cur.shown = true; return broadcast(room); }
 
+  // المقدم يحدد بنفسه مين ياخذ النقاط بعد ما يظهر الجواب: team = "a" أو "b" أو null (ولا أحد)
+  if (t === "award") {
+    const cur = room.cur; if (!cur || cur.stage === "done" || !cur.shown) return;
+    const team = msg.team === "a" || msg.team === "b" ? msg.team : null;
+    if (team && cur.lock && team !== room.turn) return; // قفل السرقة: الفريق الثاني ما ياخذ السؤال
+    finish(room, team, "ما أحد أخذ النقاط.");
+    return broadcast(room);
+  }
+
   if (t === "right") { // جواب صح: في مرحلة الجواب للفريق صاحب الدور، وفي السرقة للفريق الثاني
     const cur = room.cur; if (!cur) return;
     if (cur.stage === "answer") finish(room, room.turn);
